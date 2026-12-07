@@ -12,6 +12,9 @@ Community plugins are added through pull requests to `registry.json`.
 - Ensure the ZIP contains a root `plugin.json` plus the built files declared by `main` and `styles`.
 - Do not require users to run Git, install dependencies, or build the plugin.
 - Include a `repository` URL when source review is possible.
+- Declare `provides` and `requires` in the registry entry and in the packaged
+  `plugin.json`. The artifact's `requires` must not be harder than the entry
+  asks for, and `provides` must list what the artifact actually registers.
 - Document permissions and any network behavior in the pull request notes.
 
 ## Not Allowed
@@ -35,6 +38,10 @@ Maintainers should verify:
 - `main` and declared `styles` exist inside the ZIP.
 - The ZIP does not contain source-only or dependency folders such as `src/`, `.git/`, or `node_modules/` unless explicitly justified.
 - Requested permissions match the plugin behavior.
+- Capability `provides` / `requires` match `plugin.json`, and the artifact does
+  not ask for more than the entry lists.
+- Every hard `requires` names a capability some registry entry provides, or the
+  pull request explains where the provider comes from.
 
 ## Updating a Plugin
 

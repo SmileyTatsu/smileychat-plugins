@@ -57,10 +57,63 @@ Registry entries use prebuilt ZIP artifacts:
 - `minAppVersion`: the oldest SmileyChat release that can run the artifact, for
   example `0.1.0`. The Store disables Install and explains the requirement
   instead of downloading something the app cannot run.
+- `provides`: capabilities the artifact registers for other plugins, such as
+  `["embeddings@1"]`. List them so the Store can resolve another plugin's
+  requirement to this entry. See [Capabilities](#capabilities).
+- `requires`: capabilities the artifact needs, such as `["embeddings@1"]`. A
+  requirement is hard unless it says `"optional": true`. The Store reads this
+  before downloading anything, so it can install the provider first.
 
 `apiVersion` and `minAppVersion` in the registry describe the artifact. The
 packaged `plugin.json` should declare the same values; SmileyChat checks the
 manifest inside the ZIP again and rejects a mismatch on its own terms.
+
+## Capabilities
+
+Plugins can offer named services to each other: one plugin provides a capability,
+another requires it. SmileyChat starts providers before the plugins that need
+them and refuses to enable a plugin whose hard requirements nothing installed
+meets.
+
+A registry entry declares both sides, in either form. The app normalizes both:
+
+```json
+{
+    "provides": ["embeddings@1", { "id": "acme.sql", "version": 1 }],
+    "requires": [
+        "embeddings@1",
+        { "capability": "acme.cache", "version": 2, "optional": true }
+    ]
+}
+```
+
+- Capability ids use lowercase letters, digits, `-` and `.`, and are at most 64
+  characters. An id without a dot must be one SmileyChat defines itself
+  (`embeddings` today). Everything else must be namespaced, such as
+  `acme.sql`.
+- Versions are whole numbers of 1 or higher and default to 1. `embeddings@2`
+  is version 2 of `embeddings`. A requirement is met only by a provider of the
+  same version.
+- A requirement is hard unless its object form says `"optional": true`. A soft
+  requirement only orders startup; the plugin runs with or without a provider.
+- A list names each capability once, and a plugin cannot both provide and
+  require the same capability.
+- A malformed value fails `bun run validate` with a message naming the entry,
+  the field, and the bad value. Nothing is silently dropped.
+
+Declare capabilities in the registry entry and in the packaged `plugin.json`.
+The registry entry is what the Store reads before it downloads anything:
+
+- `requires` in the packaged `plugin.json` must not be harder than the registry
+  entry. An artifact that adds a hard requirement, asks for a higher version, or
+  turns an optional requirement into a hard one is refused at install, the same
+  way SmileyChat refuses permissions the entry did not list.
+- `provides` must describe what the artifact registers, because that is what
+  resolves other plugins' requirements to this entry.
+- When your plugin requires a capability another plugin provides, that plugin's
+  entry lists it in `provides`. With both entries in the registry the Store
+  offers to install and enable the provider together with your plugin; without
+  it, the requirement is reported as unresolved.
 
 ## Status Values
 

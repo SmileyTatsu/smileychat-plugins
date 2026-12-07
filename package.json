@@ -4,6 +4,7 @@
     "private": true,
     "type": "module",
     "scripts": {
-        "validate": "bun ./scripts/validate-registry.ts"
+        "validate": "bun ./scripts/validate-registry.ts",
+        "test": "bun test"
     }
 }

@@ -29,6 +29,64 @@
                 }
             }
         },
+        "capabilityId": {
+            "description": "Lowercase letters, digits, '-' and '.'. An id without a dot must be a SmileyChat capability (currently 'embeddings'); every other id is namespaced, such as 'acme.sql'.",
+            "type": "string",
+            "maxLength": 64,
+            "pattern": "^(?:embeddings|[a-z][a-z0-9]*([-.][a-z0-9]+)*\\.[a-z0-9]+([-.][a-z0-9]+)*)$"
+        },
+        "capabilityReference": {
+            "description": "'id' or 'id@N', where N is a whole-number version of 1 or higher. 'bun run validate' also enforces the 64-character id limit.",
+            "type": "string",
+            "pattern": "^(?:embeddings|[a-z][a-z0-9]*([-.][a-z0-9]+)*\\.[a-z0-9]+([-.][a-z0-9]+)*)(@[1-9][0-9]*)?$"
+        },
+        "providedCapability": {
+            "description": "A capability the artifact registers, as 'id@1' or { \"id\", \"version\" }. Absent version means 1.",
+            "oneOf": [
+                {
+                    "$ref": "#/$defs/capabilityReference"
+                },
+                {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": ["id"],
+                    "properties": {
+                        "id": {
+                            "$ref": "#/$defs/capabilityId"
+                        },
+                        "version": {
+                            "type": "integer",
+                            "minimum": 1
+                        }
+                    }
+                }
+            ]
+        },
+        "requiredCapability": {
+            "description": "A capability the artifact needs, as 'id@1' (hard) or { \"capability\", \"version\", \"optional\" }. Hard unless 'optional' is true.",
+            "oneOf": [
+                {
+                    "$ref": "#/$defs/capabilityReference"
+                },
+                {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": ["capability"],
+                    "properties": {
+                        "capability": {
+                            "$ref": "#/$defs/capabilityId"
+                        },
+                        "version": {
+                            "type": "integer",
+                            "minimum": 1
+                        },
+                        "optional": {
+                            "type": "boolean"
+                        }
+                    }
+                }
+            ]
+        },
         "plugin": {
             "type": "object",
             "additionalProperties": false,
@@ -88,6 +146,18 @@
                         "type": "string",
                         "minLength": 1,
                         "maxLength": 64
+                    }
+                },
+                "provides": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/$defs/providedCapability"
+                    }
+                },
+                "requires": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/$defs/requiredCapability"
                     }
                 },
                 "apiVersion": {
