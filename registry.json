@@ -101,10 +101,34 @@
       }
     },
     {
+      "id": "smiley-local-engine",
+      "name": "Smiley Local Engine",
+      "description": "Runs embedding models for other plugins. Setup contacts third parties: it downloads the llama.cpp program from GitHub and an embedding model from Hugging Face, then runs that program on your computer (listening on 127.0.0.1 only). With the local source your text never leaves your device; with an API source it is sent to the endpoint you configure. Other plugins, such as Semantic Memory, use it through the \"embeddings\" capability.",
+      "version": "0.1.0",
+      "author": "SmileyTatsu",
+      "category": "tools",
+      "status": "official",
+      "repository": "https://github.com/SmileyTatsu/smileychat-official-plugins/tree/main/plugins/smiley-local-engine",
+      "permissions": [
+        "storage",
+        "ui:settings",
+        "ui:styles",
+        "server:process"
+      ],
+      "provides": [
+        "embeddings@1"
+      ],
+      "apiVersion": 1,
+      "minAppVersion": "0.0.7",
+      "artifact": {
+        "url": "https://github.com/SmileyTatsu/smileychat-official-plugins/releases/download/v1.4.0/smiley-local-engine-0.1.0.zip"
+      }
+    },
+    {
       "id": "smiley-embeddings-memory",
       "name": "Smiley Embeddings Memory",
-      "description": "Long-chat memory by semantic search. Setup downloads the llama.cpp program from GitHub and an embedding model from Hugging Face and runs it on your computer; with an API source, chat text is sent to that endpoint.",
-      "version": "0.1.2",
+      "description": "Needs an embeddings provider (Smiley Local Engine is the official one). It indexes your chat messages and injects the most relevant old fragments into the prompt. It downloads nothing itself: the provider does. With a local provider your chat text never leaves your device; with an API provider it is sent to the endpoint configured there.",
+      "version": "0.2.0",
       "author": "SmileyTatsu",
       "category": "memory-lore",
       "status": "official",
@@ -118,13 +142,15 @@
         "ui:header",
         "ui:modals",
         "ui:styles",
-        "storage",
-        "server:process"
+        "storage"
+      ],
+      "requires": [
+        "embeddings@1"
       ],
       "apiVersion": 1,
-      "minAppVersion": "0.0.6",
+      "minAppVersion": "0.0.7",
       "artifact": {
-        "url": "https://github.com/SmileyTatsu/smileychat-official-plugins/releases/download/v1.2.2/smiley-embeddings-memory-0.1.2.zip"
+        "url": "https://github.com/SmileyTatsu/smileychat-official-plugins/releases/download/v1.4.0/smiley-embeddings-memory-0.2.0.zip"
       }
     },
     {
